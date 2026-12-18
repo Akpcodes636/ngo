@@ -300,15 +300,46 @@ describe("requery evaluation", () => {
     assert.equal(r.kind, "mismatch");
   });
 
+  test("single-item data array (live API shape) is checked like an object", () => {
+    const wrap = (overrides: Record<string, unknown> = {}) => {
+      const body = requeryBody(overrides);
+      return { ...body, data: [body.data] };
+    };
+    const kind = (overrides: Record<string, unknown> = {}) =>
+      evaluateRequeryResponse(200, wrap(overrides), expected).kind;
+
+    assert.equal(kind(), "successful");
+    assert.equal(kind({ transactionStatus: "Failed" }), "failed");
+    // A non-zero amountPaid on a pending transaction is not proof of payment.
+    assert.equal(
+      kind({
+        transactionStatus: "pending",
+        chargeBearer: "ChargeCustomer",
+        amountPaid: 10150,
+        totalCharge: 161.25,
+      }),
+      "pending",
+    );
+    assert.equal(kind({ merchantTxnref: "hgyi_1_other" }), "mismatch");
+    assert.equal(kind({ amountFromMerchant: 100, amountPaid: 100 }), "mismatch");
+    assert.equal(kind({ currency: "USD" }), "mismatch");
+  });
+
+  test("empty, multi-item or malformed data arrays => unavailable", () => {
+    const tx = requeryBody().data;
+    for (const data of [[], [tx, tx], [null], [[tx]]]) {
+      assert.equal(
+        evaluateRequeryResponse(200, { ...requeryBody(), data }, expected).kind,
+        "unavailable",
+      );
+    }
+  });
+
   test("provider errors are never success", () => {
     assert.equal(evaluateRequeryResponse(500, requeryBody(), expected).kind, "unavailable");
     assert.equal(evaluateRequeryResponse(405, requeryBody(), expected).kind, "unavailable");
     assert.equal(evaluateRequeryResponse(401, requeryBody(), expected).kind, "unavailable");
     assert.equal(evaluateRequeryResponse(200, null, expected).kind, "unavailable");
-    assert.equal(
-      evaluateRequeryResponse(200, { ...requeryBody(), data: [requeryBody().data] }, expected).kind,
-      "unavailable",
-    );
     assert.equal(
       evaluateRequeryResponse(400, { isSuccessful: false, data: null, error: {} }, expected).kind,
       "pending",

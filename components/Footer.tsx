@@ -119,7 +119,15 @@ export function Footer() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-center text-sm text-sage-light/70 sm:flex-row sm:text-left">
           <p>© 2026 Healthy Golden Years Initiative. All rights reserved.</p>
-          <p>Registered Nonprofit Organization Nigeria</p>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/privacy-policy"
+              className="text-sage-light/80 hover:text-white"
+            >
+              Privacy Policy
+            </Link>
+            <span>Registered Nonprofit Organization Nigeria</span>
+          </div>
         </Container>
       </div>
     </footer>

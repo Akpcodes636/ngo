@@ -121,6 +121,8 @@ export function classifyInitializationResponse(
 //   { isSuccessful: true, data: { amountFromMerchant, amountPaid, merchantTxnref,
 //     transactionStatus, currency, chargeBearer, totalCharge,
 //     retrievalReferenceNumber, ... }, responseCode: "string" }
+// Live API (observed 2026-11-30): `data` is an array holding that one object.
+// Both shapes are accepted; an empty or multi-item array is never success.
 // Documented rules:
 //   1. transactionStatus "Successful" => successful
 //   2. ChargeMerchant => amountPaid = amountFromMerchant
@@ -170,11 +172,15 @@ export function evaluateRequeryResponse(
     return { kind: "pending", transactionStatus: null, reason: "not_confirmed" };
   }
 
-  if (!isRecord(body.data)) {
+  const tx =
+    Array.isArray(body.data) && body.data.length === 1
+      ? body.data[0]
+      : body.data;
+
+  if (!isRecord(tx)) {
     return { kind: "unavailable", reason: "unexpected_data_shape" };
   }
 
-  const tx = body.data;
   const transactionStatus = trimmedString(tx.transactionStatus);
 
   // 1. The transaction must be ours.

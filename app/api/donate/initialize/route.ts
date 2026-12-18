@@ -247,19 +247,21 @@ export async function POST(request: Request) {
         p_amount: payload.amount,
         p_request_payload: payload,
       });
+if (claimError) {
+  log(requestId, "donation_claim_failed", {
+    databaseCode: claimError.code || "NO_CODE",
+    databaseMessage: claimError.message,
+    databaseDetails: claimError.details,
+    databaseHint: claimError.hint,
+  });
 
-    if (claimError) {
-      log(requestId, "donation_claim_failed", {
-        databaseCode: claimError.code,
-      });
-
-      return errorResponse(
-        requestId,
-        "server_error",
-        "We couldn't securely prepare your donation. Please try again.",
-        500,
-      );
-    }
+  return errorResponse(
+    requestId,
+    "server_error",
+    "We couldn't securely prepare your donation. Please try again.",
+    500,
+  );
+}
 
     const claim = claimData as ClaimResult | null;
 

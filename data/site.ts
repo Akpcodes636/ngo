@@ -12,7 +12,7 @@ export const site = {
     "To promote preventive health and self-care practices among older adults, empowering them to live healthier, independent and dignified lives.",
   vision:
     "A society where elderly persons enjoy healthy ageing, supported by knowledge, community care and preventive health services.",
-  url: "https://www.healthygoldenyears.org",
+  url: "https://www.healthygoldenyears.care",
   locale: "en_NG",
   founded: "2026",
 } as const;

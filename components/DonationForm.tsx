@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { DonationAmountSelector } from "./DonationAmountSelector";
 
 type PaymentResponse = {
@@ -413,6 +414,26 @@ export function DonationForm() {
       <p className="text-center text-xs text-stone-warm">
         Payments are processed securely. We never store your card details.
       </p>
+
+      <div className="flex items-start gap-2 rounded-md border border-forest-100 bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-warm">
+        <ShieldCheck
+          className="mt-0.5 shrink-0 text-forest-600"
+          size={16}
+          aria-hidden
+        />
+        <p>
+          Your details are kept safe and handled in line with the Nigeria Data
+          Protection Act (NDPA) 2023. We only use them to process your donation
+          and keep you updated. See our{" "}
+          <Link
+            href="/privacy-policy"
+            className="font-medium text-forest-700 underline underline-offset-2"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
     </form>
   );
 }
